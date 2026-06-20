@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syed Imad Iltaf | Creative Technologist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+    }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- Loading Screen -->
+<div id="loader">
+    <div class="glitch text-5xl font-bold" data-text="IMAD">IMAD</div>
+    <div class="loader-bar-wrap"><div id="loaderProgress"></div></div>
+    <p class="text-gray-500 text-sm mt-4 tracking-widest">LOADING PORTFOLIO</p>
+</div>
+
+<!-- Backgrounds -->
+<div class="grain"></div>
+<div class="gradient-bg"></div>
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-outline" id="cursorOutline"></div>
+<div id="scrollProgress" class="scroll-progress" style="width:100%; transform:scaleX(0);"></div>
+<div id="toast" class="toast"></div>
+
+<!-- Admin Login Overlay -->
+<div id="adminLoginOverlay">
+    <div class="login-box">
+        <h3 class="text-2xl font-bold mb-1">Admin Login</h3>
+        <p class="text-gray-400 text-sm mb-6">Enter credentials to access the dashboard</p>
+        <input id="adminUser" class="admin-input mb-3" type="text" placeholder="Username">
+        <input id="adminPass" class="admin-input mb-4" type="password" placeholder="Password">
+        <div id="loginError" class="text-red-400 text-sm mb-3 hidden">Invalid credentials.</div>
+        <div class="flex gap-3">
+            <button onclick="doAdminLogin()" class="admin-btn admin-btn-primary flex-1">Login</button>
+            <button onclick="closeAdminLogin()" class="admin-btn admin-btn-secondary">Cancel</button>
+        </div>
+    </div>
+</div>
+
+<!-- Public Profile Modal -->
+<div id="profileModalOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.85); z-index:99997; align-items:center; justify-content:center; backdrop-filter:blur(4px);">
+    <div style="background:#0f172a; border:1px solid rgba(99,102,241,.3); border-radius:24px; width:100%; max-width:480px; margin:1.5rem; max-height:88vh; overflow-y:auto;" class="relative">
+        <button onclick="closeProfile()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/5 hover:bg-white/10 flex items-center justify-center transition-colors z-10">✕</button>
+        <div class="p-8 text-center">
+            <img id="profileModalPhoto" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=400&auto=format&fit=crop&q=80" alt="Profile" class="w-28 h-28 rounded-full object-cover mx-auto mb-5 border-2 border-indigo-500/40">
+            <h3 id="profileModalName" class="text-2xl font-bold mb-1">Syed Imad Iltaf</h3>
+            <p id="profileModalTitle" class="text-indigo-400 text-sm font-medium mb-5">Creative Technologist</p>
+            <p id="profileModalBio" class="text-gray-400 text-sm leading-relaxed mb-6 text-left">Flutter Developer · UI/UX Designer · Full-Stack Engineer crafting experiences that feel alive.</p>
+            <div class="space-y-3 text-left">
+                <a id="profileModalEmail" href="mailto:imadiltaf43@gmail.com" class="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10 hover:border-indigo-500/40 transition-colors">
+                    <span class="text-lg">✉️</span>
+                    <span id="profileModalEmailText" class="text-sm text-gray-300">imadiltaf43@gmail.com</span>
+                </a>
+                <a id="profileModalPhone" href="tel:+923259019519" class="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10 hover:border-pink-500/40 transition-colors">
+                    <span class="text-lg">📞</span>
+                    <span id="profileModalPhoneText" class="text-sm text-gray-300">+92 325 9019 519</span>
+                </a>
+                <a id="profileModalGithub" href="https://github.com/imadiltaf43-cyber" target="_blank" rel="noopener" class="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10 hover:border-cyan-500/40 transition-colors">
+                    <span class="text-lg">🐙</span>
+                    <span id="profileModalGithubText" class="text-sm text-gray-300">GitHub Profile</span>
+                </a>
+                <a id="profileModalLinkedin" href="#" target="_blank" rel="noopener" style="display:none;" class="flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/10 hover:border-blue-500/40 transition-colors">
+                    <span class="text-lg">💼</span>
+                    <span class="text-sm text-gray-300">LinkedIn Profile</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Admin Panel -->
+<div id="adminPanel">
+    <div class="admin-modal">
+        <div class="flex items-center justify-between mb-6">
+            <h2 class="text-2xl font-bold">⚙️ Admin Dashboard</h2>
+            <button onclick="closeAdmin()" class="admin-btn admin-btn-secondary">✕ Close</button>
+        </div>
+
+        <!-- Admin Tabs -->
+        <div class="flex gap-2 mb-8 flex-wrap">
+            <button class="admin-tab-btn active" onclick="switchAdminTab('projects', this)">Projects</button>
+            <button class="admin-tab-btn" onclick="switchAdminTab('profile', this)">Profile</button>
+        </div>
+
+        <!-- Projects Section -->
+        <div id="admin-projects" class="admin-section active">
+            <h3 class="text-lg font-bold mb-4 text-indigo-300">Manage Projects</h3>
+            <div id="projectsList" class="mb-6"></div>
+
+            <div class="border border-white/10 rounded-xl p-5 bg-white/02">
+                <h4 class="font-bold mb-4 text-sm tracking-wide text-gray-300 uppercase" id="formTitle">Add New Project</h4>
+                <input type="hidden" id="editProjectId">
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input id="pName"     class="admin-input" placeholder="Project Title" type="text">
+                    <input id="pCategory" class="admin-input" placeholder="Category: mobile | web | design" type="text">
+                </div>
+                <textarea id="pDesc" class="admin-input mb-4" rows="3" placeholder="Description"></textarea>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input id="pTags"  class="admin-input" placeholder="Tags (comma separated)" type="text">
+                    <input id="pDate"  class="admin-input" placeholder="Date (e.g. Jun 2026)" type="text">
+                </div>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <input id="pColor"  class="admin-input" placeholder="Gradient: from-indigo-500 to-purple-600" type="text">
+                    <input id="pLink"   class="admin-input" placeholder="Live link (optional)" type="text">
+                </div>
+                <input id="pGithub"  class="admin-input mb-4" placeholder="GitHub link (optional)" type="text">
+                <div class="mb-4">
+                    <label class="block text-sm text-gray-400 mb-2">Project Image (upload)</label>
+                    <input id="pImageFile" class="admin-input" type="file" accept="image/*" style="padding:.5rem;">
+                    <input id="pImageUrl"  class="admin-input mt-2" placeholder="Or paste image URL" type="text">
+                </div>
+                <div class="flex gap-3 flex-wrap">
+                    <button onclick="saveProject()" class="admin-btn admin-btn-primary">💾 Save Project</button>
+                    <button onclick="cancelEdit()" class="admin-btn admin-btn-secondary" id="cancelEditBtn" style="display:none">✕ Cancel Edit</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profile Section -->
+        <div id="admin-profile" class="admin-section">
+            <h3 class="text-lg font-bold mb-4 text-indigo-300">Update Profile</h3>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <input id="profName"  class="admin-input" placeholder="Full Name" type="text">
+                <input id="profTitle" class="admin-input" placeholder="Title / Tagline" type="text">
+            </div>
+            <textarea id="profBio" class="admin-input mb-4" rows="4" placeholder="About / Bio"></textarea>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <input id="profEmail"  class="admin-input" placeholder="Email" type="email">
+                <input id="profPhone"  class="admin-input" placeholder="Phone" type="text">
+            </div>
+            <div class="grid md:grid-cols-2 gap-4 mb-4">
+                <input id="profGithub"  class="admin-input" placeholder="GitHub URL" type="text">
+                <input id="profLinkedin" class="admin-input" placeholder="LinkedIn URL" type="text">
+            </div>
+            <div class="mb-4">
+                <label class="block text-sm text-gray-400 mb-2">Profile Photo (upload)</label>
+                <input id="profPhotoFile" class="admin-input" type="file" accept="image/*" style="padding:.5rem;">
+                <input id="profPhotoUrl"  class="admin-input mt-2" placeholder="Or paste photo URL" type="text">
+            </div>
+            <button onclick="saveProfile()" class="admin-btn admin-btn-primary">💾 Save Profile</button>
+        </div>
+    </div>
+</div>
+
+<!-- ═══════════ NAV ═══════════ -->
+<nav id="navbar">
+    <div class="max-w-7xl mx-auto flex items-center justify-between">
+        <a href="#hero" class="text-2xl font-bold font-['Space_Grotesk']">
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-pink-400">IMAD</span>
+        </a>
+        <div class="hidden md:flex items-center gap-8">
+            <a href="#about"    class="nav-link text-sm text-gray-400 hover:text-white transition-colors">About</a>
+            <a href="#skills"   class="nav-link text-sm text-gray-400 hover:text-white transition-colors">Skills</a>
+            <a href="#projects" class="nav-link text-sm text-gray-400 hover:text-white transition-colors">Projects</a>
+            <a href="#experience" class="nav-link text-sm text-gray-400 hover:text-white transition-colors">Experience</a>
+            <a href="#contact"  class="nav-link text-sm text-gray-400 hover:text-white transition-colors">Contact</a>
+            <button onclick="openProfile()" class="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10 hover:border-indigo-400 transition-all" title="View Profile">
+                <img id="navProfilePic" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=100&auto=format&fit=crop&q=80" class="w-7 h-7 rounded-full object-cover" alt="Profile">
+                <span class="text-xs text-gray-300">Profile</span>
+            </button>
+            <button onclick="openAdminLogin()" class="px-4 py-2 rounded-full bg-white/5 border border-white/10 text-xs text-gray-400 hover:border-indigo-400 hover:text-indigo-400 transition-all">⚙ Admin</button>
+        </div>
+        <button id="mobileMenuBtn" class="md:hidden text-white">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+            </svg>
+        </button>
+    </div>
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden flex-col gap-4 mt-4 pb-4 md:hidden">
+        <a href="#about"     class="mobile-link text-gray-300 hover:text-white">About</a>
+        <a href="#skills"    class="mobile-link text-gray-300 hover:text-white">Skills</a>
+        <a href="#projects"  class="mobile-link text-gray-300 hover:text-white">Projects</a>
+        <a href="#experience" class="mobile-link text-gray-300 hover:text-white">Experience</a>
+        <a href="#contact"   class="mobile-link text-gray-300 hover:text-white">Contact</a>
+        <button onclick="openProfile(); document.getElementById('mobileMenu').classList.add('hidden'); document.getElementById('mobileMenu').classList.remove('flex');" class="text-left text-gray-300 hover:text-white text-sm flex items-center gap-2">👤 Profile</button>
+        <button onclick="openAdminLogin()" class="text-left text-gray-400 hover:text-indigo-400 text-sm">⚙ Admin</button>
+    </div>
+</nav>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section id="hero" class="min-h-screen flex items-center px-6 pt-20 relative overflow-hidden">
+    <div class="floating-shape w-64 h-64 bg-indigo-500" style="top:10%;left:10%;animation-duration:25s;"></div>
+    <div class="floating-shape w-48 h-48 bg-pink-500"   style="top:60%;right:10%;animation-duration:20s;animation-delay:-5s;"></div>
+    <div class="floating-shape w-32 h-32 bg-cyan-500"   style="top:30%;right:30%;animation-duration:15s;animation-delay:-10s;"></div>
+
+    <div class="max-w-7xl mx-auto w-full" style="display:grid; grid-template-columns:1fr auto; gap:4rem; align-items:center;">
+
+        <!-- LEFT: Text -->
+        <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-sm">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                <span class="text-sm text-gray-400" id="heroAvailability">Available for freelance</span>
+            </div>
+            <h1 class="text-6xl md:text-8xl font-bold leading-none mb-4">
+                <span class="glitch" data-text="SYED" id="heroName1">SYED</span><br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 via-pink-400 to-cyan-400 glitch" data-text="IMAD" id="heroName2">IMAD</span>
+            </h1>
+            <h2 class="text-xl text-gray-400 mb-4 font-light" id="heroName3">Syed Imad Iltaf</h2>
+            <p class="text-gray-400 text-lg mb-2" id="heroText">Bridging the gap between design and code</p>
+            <p class="text-gray-500 text-sm mb-10 max-w-md" id="heroBio">Flutter Developer · UI/UX Designer · Full-Stack Engineer crafting experiences that feel alive.</p>
+            <div class="flex flex-wrap gap-4">
+                <a href="#projects" class="magnetic-btn text-sm">View Projects →</a>
+                <a id="heroEmailBtn" href="mailto:imadiltaf43@gmail.com" class="px-8 py-4 bg-white/5 border border-white/10 rounded-full text-sm hover:bg-white/10 transition-colors backdrop-blur-sm">Get in Touch</a>
+            </div>
+        </div>
+
+        <!-- RIGHT: 3D Robot — reacts to mouse, replaces avatar card visually -->
+        <div id="avatarContainer" style="perspective:1200px; flex-shrink:0;">
+            <div id="robotCanvasWrap">
+                <div id="robotLoadingOverlay">
+                    <div class="robot-spinner"></div>
+                    <p class="text-gray-500 text-xs tracking-widest">LOADING ROBOT</p>
+                </div>
+            </div>
+            <p id="robotCredit">Mini Robot by <a href="https://sketchfab.com/YarikLegendary" target="_blank" rel="noopener">YarikLegendary</a> (CC-BY-4.0)</p>
+
+            <!-- Original avatar card kept intact (hidden) so existing profile/JS bindings remain unbroken -->
+            <div class="avatar-container" style="display:none;">
+                <div class="avatar-card">
+                    <div class="avatar-front">
+                        <img id="heroPhoto" src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=700&auto=format&fit=crop&q=80" alt="Syed Imad Iltaf" class="avatar-image">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6">
+                            <p class="text-sm text-gray-300" id="heroTagline">Creative Technologist</p>
+                            <p class="font-bold" id="heroNameCard">Syed Imad Iltaf</p>
+                        </div>
+                    </div>
+                    <div class="avatar-back">
+                        <div class="text-6xl mb-4">🚀</div>
+                        <h3 class="text-2xl font-bold mb-3">Let's Build</h3>
+                        <p class="text-white/70 text-sm mb-6">Open to exciting projects and collaborations worldwide.</p>
+                        <a id="avatarEmailBtn" href="mailto:imadiltaf43@gmail.com" class="px-6 py-3 bg-white/20 rounded-full text-sm font-bold hover:bg-white/30 transition-colors">imadiltaf43@gmail.com</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- ═══════════ ABOUT ═══════════ -->
+<section id="about" class="py-32 px-6 relative">
+    <div class="max-w-7xl mx-auto">
+        <div class="grid lg:grid-cols-2 gap-16 items-center">
+            <div class="reveal-section">
+                <h2 class="text-sm font-bold text-indigo-400 tracking-widest mb-4">ABOUT ME</h2>
+                <h3 class="text-4xl md:text-5xl font-bold mb-6">Who I Am</h3>
+                <p class="text-gray-400 leading-relaxed mb-6" id="aboutBio">I'm Syed Imad Iltaf — a Software Engineering student at COMSATS University Islamabad, passionate about crafting beautiful digital experiences. I live at the intersection of Flutter development, UI/UX design, and modern web engineering.</p>
+                <p class="text-gray-400 leading-relaxed mb-8">With hands-on experience from Fursan Studio internship and real-world projects spanning social media apps, e-commerce platforms, and AI-powered tools, I bring both creative vision and technical depth to every build.</p>
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-400 to-cyan-400">8+</div>
+                        <div class="text-sm text-gray-400 mt-1">Projects Delivered</div>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-pink-400 to-orange-400">3+</div>
+                        <div class="text-sm text-gray-400 mt-1">Years of Building</div>
+                    </div>
+                </div>
+            </div>
+            <div class="reveal-section grid grid-cols-2 gap-4">
+                <div class="space-y-4">
+                    <div class="bg-gradient-to-br from-indigo-600/20 to-purple-600/20 backdrop-blur-lg p-6 rounded-2xl border border-white/10 tilt-card">
+                        <div class="text-4xl mb-3">📱</div>
+                        <h4 class="font-bold mb-1">Flutter Dev</h4>
+                        <p class="text-sm text-gray-400">Dart & Firebase</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-pink-600/20 to-rose-600/20 backdrop-blur-lg p-6 rounded-2xl border border-white/10 tilt-card">
+                        <div class="text-4xl mb-3">🌐</div>
+                        <h4 class="font-bold mb-1">Web Dev</h4>
+                        <p class="text-sm text-gray-400">Laravel & React</p>
+                    </div>
+                </div>
+                <div class="space-y-4 mt-8">
+                    <div class="bg-gradient-to-br from-cyan-600/20 to-blue-600/20 backdrop-blur-lg p-6 rounded-2xl border border-white/10 tilt-card">
+                        <div class="text-4xl mb-3">🎨</div>
+                        <h4 class="font-bold mb-1">UI/UX Design</h4>
+                        <p class="text-sm text-gray-400">Figma & Adobe</p>
+                    </div>
+                    <div class="bg-gradient-to-br from-green-600/20 to-emerald-600/20 backdrop-blur-lg p-6 rounded-2xl border border-white/10 tilt-card">
+                        <div class="text-4xl mb-3">🤖</div>
+                        <h4 class="font-bold mb-1">AI Integration</h4>
+                        <p class="text-sm text-gray-400">LLM & RAG</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ SKILLS ═══════════ -->
+<section id="skills" class="py-32 px-6 relative overflow-hidden">
+    <div class="max-w-7xl mx-auto">
+        <div class="text-center mb-16 reveal-section">
+            <h2 class="text-sm font-bold text-indigo-400 tracking-widest mb-4">EXPERTISE</h2>
+            <h3 class="text-4xl md:text-5xl font-bold mb-6">Skills Galaxy</h3>
+            <p class="text-gray-400">Tap a category to explore each discipline</p>
+        </div>
+
+        <!-- Skill Category Tabs -->
+        <div class="flex flex-wrap justify-center gap-3 mb-12 reveal-section">
+            <button class="skill-tab active" onclick="switchSkillTab('flutter', this)">📱 Flutter & Mobile</button>
+            <button class="skill-tab" onclick="switchSkillTab('web', this)">🌐 Web Development</button>
+            <button class="skill-tab" onclick="switchSkillTab('design', this)">🎨 UI/UX & Graphics</button>
+            <button class="skill-tab" onclick="switchSkillTab('tools', this)">🛠 Tools & AI</button>
+        </div>
+
+        <!-- Flutter Panel -->
+        <div id="skill-flutter" class="skill-panel active reveal-section">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h4 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-xl bg-indigo-600/20 flex items-center justify-center text-2xl">📱</span>
+                        Flutter App Development
+                    </h4>
+                    <div class="space-y-5">
+                        <div class="skill-bar-item" data-skill="Flutter & Dart" data-pct="90" data-color="from-indigo-600 to-cyan-500"></div>
+                        <div class="skill-bar-item" data-skill="Firebase / Firestore" data-pct="88" data-color="from-orange-500 to-yellow-500"></div>
+                        <div class="skill-bar-item" data-skill="Supabase & REST APIs" data-pct="84" data-color="from-green-600 to-emerald-400"></div>
+                        <div class="skill-bar-item" data-skill="State Management (Provider / Riverpod)" data-pct="82" data-color="from-indigo-600 to-purple-500"></div>
+                        <div class="skill-bar-item" data-skill="Flutter Animations" data-pct="80" data-color="from-pink-600 to-rose-400"></div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-indigo-400 font-bold mb-2">Cross-Platform</div>
+                        <p class="text-sm text-gray-400">Single codebase for iOS, Android, and Web using Flutter</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-cyan-400 font-bold mb-2">Real-Time Apps</div>
+                        <p class="text-sm text-gray-400">Interactive Design, State management andDatabase integration</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-pink-400 font-bold mb-2">Complex UI</div>
+                        <p class="text-sm text-gray-400">Custom painters, animations, responsive layouts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Web Panel -->
+        <div id="skill-web" class="skill-panel reveal-section">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h4 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-xl bg-pink-600/20 flex items-center justify-center text-2xl">🌐</span>
+                        Web Development
+                    </h4>
+                    <div class="space-y-5">
+                        <div class="skill-bar-item" data-skill="Laravel & PHP" data-pct="85" data-color="from-pink-600 to-rose-500"></div>
+                        <div class="skill-bar-item" data-skill="HTML / CSS / JavaScript" data-pct="75" data-color="from-orange-500 to-yellow-400"></div>
+                        <div class="skill-bar-item" data-skill="MySQL" data-pct="86" data-color="from-blue-600 to-indigo-400"></div>
+                        <div class="skill-bar-item" data-skill="Wordpress Web Designing" data-pct="70" data-color="from-green-600 to-teal-400"></div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-pink-400 font-bold mb-2">MVC Architecture</div>
+                        <p class="text-sm text-gray-400">Laravel, clean separation of concerns, scalable structure</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-orange-400 font-bold mb-2">Full-Stack Flow</div>
+                        <p class="text-sm text-gray-400">End-to-end: DB design → API → Frontend → Deployment</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-blue-400 font-bold mb-2">E-Commerce</div>
+                        <p class="text-sm text-gray-400">Cart systems, payment integration, admin dashboards</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UI/UX Panel -->
+        <div id="skill-design" class="skill-panel reveal-section">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h4 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-xl bg-purple-600/20 flex items-center justify-center text-2xl">🎨</span>
+                        UI/UX & Graphic Design
+                    </h4>
+                    <div class="space-y-5">
+                        <div class="skill-bar-item" data-skill="Figma (UI/UX Design)" data-pct="80" data-color="from-purple-600 to-pink-500"></div>
+                        <div class="skill-bar-item" data-skill="Adobe Photoshop" data-pct="90" data-color="from-blue-600 to-cyan-500"></div>
+                        <div class="skill-bar-item" data-skill="Adobe Illustrator" data-pct="75" data-color="from-orange-500 to-yellow-400"></div>
+                        <div class="skill-bar-item" data-skill="Brand Identity Design" data-pct="87" data-color="from-pink-600 to-rose-400"></div>
+                        <div class="skill-bar-item" data-skill="Prototyping & Wireframing" data-pct="70" data-color="from-indigo-600 to-purple-400"></div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-purple-400 font-bold mb-2">User Research</div>
+                        <p class="text-sm text-gray-400">User flows, personas, usability testing, iterative design</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-pink-400 font-bold mb-2">Visual Design</div>
+                        <p class="text-sm text-gray-400">Typography, color theory, visual hierarchy, brand systems</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-cyan-400 font-bold mb-2">Motion Design</div>
+                        <p class="text-sm text-gray-400">Micro-interactions, animated prototypes, lottie integrations</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tools Panel -->
+        <div id="skill-tools" class="skill-panel reveal-section">
+            <div class="grid md:grid-cols-2 gap-12">
+                <div>
+                    <h4 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                        <span class="w-12 h-12 rounded-xl bg-green-600/20 flex items-center justify-center text-2xl">🛠</span>
+                        Tools & AI Integration
+                    </h4>
+                    <div class="space-y-5">
+                        <div class="skill-bar-item" data-skill="Python & AI/ML" data-pct="75" data-color="from-yellow-500 to-orange-400"></div>
+                        <div class="skill-bar-item" data-skill="RAG Architecture (Gemini/GPT)" data-pct="78" data-color="from-green-600 to-teal-400"></div>
+                        <div class="skill-bar-item" data-skill="Git & GitHub" data-pct="90" data-color="from-gray-500 to-slate-400"></div>
+                        <div class="skill-bar-item" data-skill="Jira project management" data-pct="70" data-color="from-blue-600 to-sky-400"></div>
+                        <div class="skill-bar-item" data-skill="Software Testing in Playwright" data-pct="60" data-color="from-orange-600 to-amber-400"></div>
+                    </div>
+                </div>
+                <div class="space-y-4">
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-yellow-400 font-bold mb-2">AI Integration</div>
+                        <p class="text-sm text-gray-400">Gemini, GPT-4, LangChain, vector databases for smart apps</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-green-400 font-bold mb-2">Version Control</div>
+                        <p class="text-sm text-gray-400">Git workflows, branching strategies, CI/CD pipelines</p>
+                    </div>
+                    <div class="p-5 bg-white/5 rounded-2xl border border-white/10">
+                        <div class="text-sky-400 font-bold mb-2">DevOps Basics</div>
+                        <p class="text-sm text-gray-400">Docker containers, server setup , GitHub Hosting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ PROJECTS ═══════════ -->
+<section id="projects" class="py-32 px-6 relative">
+    <div class="max-w-7xl mx-auto">
+        <div class="flex flex-col md:flex-row md:items-end justify-between mb-12 reveal-section">
+            <div>
+                <h2 class="text-sm font-bold text-indigo-400 tracking-widest mb-4">PORTFOLIO</h2>
+                <h3 class="text-4xl md:text-5xl font-bold">Featured Projects</h3>
+            </div>
+            <div class="flex flex-wrap gap-3 mt-6 md:mt-0">
+                <button class="filter-btn active px-5 py-2 rounded-full border border-white/20 hover:bg-white/10 transition-colors text-sm" data-filter="all">All</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-white/20 hover:bg-white/10 transition-colors text-sm" data-filter="mobile">Mobile</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-white/20 hover:bg-white/10 transition-colors text-sm" data-filter="web">Web</button>
+                <button class="filter-btn px-5 py-2 rounded-full border border-white/20 hover:bg-white/10 transition-colors text-sm" data-filter="design">Design</button>
+            </div>
+        </div>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8 reveal-section" id="projectsGrid"></div>
+    </div>
+</section>
+
+<!-- ═══════════ EXPERIENCE ═══════════ -->
+<section id="experience" class="py-32 px-6 relative">
+    <div class="max-w-5xl mx-auto">
+        <div class="text-center mb-20 reveal-section">
+            <h2 class="text-sm font-bold text-indigo-400 tracking-widest mb-4">JOURNEY</h2>
+            <h3 class="text-4xl md:text-5xl font-bold">Experience & Education</h3>
+        </div>
+        <div class="relative">
+            <div class="timeline-line"></div>
+            <div class="timeline-item relative mb-16 reveal-section">
+                <div class="timeline-dot" style="top:24px;"></div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="md:text-right md:pr-12">
+                        <span class="text-indigo-400 font-bold text-sm">2023 – 2027</span>
+                        <h4 class="text-2xl font-bold mt-2">Bachelor of Software Engineering</h4>
+                        <p class="text-gray-400 mt-2">COMSATS University Islamabad</p>
+                    </div>
+                    <div class="md:pl-12">
+                        <div class="bg-white/5 backdrop-blur-lg p-6 rounded-2xl border border-white/10 hover:border-indigo-500/50 transition-colors">
+                            <p class="text-gray-300">Comprehensive SE education spanning mobile development, web technologies, AI integration, and software architecture.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="timeline-item relative mb-16 reveal-section">
+                <div class="timeline-dot" style="top:24px;"></div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="md:pr-12 md:order-1 order-2">
+                        <div class="bg-white/5 backdrop-blur-lg p-6 rounded-2xl border border-white/10 hover:border-pink-500/50 transition-colors">
+                            <ul class="space-y-2 text-gray-300 text-sm">
+                                <li class="flex items-start gap-2"><span class="text-pink-400 mt-0.5">✓</span> Designed mobile app UI/UX prototypes using Figma</li>
+                                <li class="flex items-start gap-2"><span class="text-pink-400 mt-0.5">✓</span> Collaborated with developers on design handoff</li>
+                                <li class="flex items-start gap-2"><span class="text-pink-400 mt-0.5">✓</span> Gained real-world agile development experience</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="md:pl-12 md:order-2 order-1">
+                        <span class="text-pink-400 font-bold text-sm">Aug 2025 – Sep 2025</span>
+                        <h4 class="text-2xl font-bold mt-2">Software Development Intern</h4>
+                        <p class="text-gray-400 mt-2">Fursan Studio, Wah Cantt</p>
+                    </div>
+
+                      <div class="md:pl-12 md:order-2 order-1">
+                        <span class="text-pink-400 font-bold text-sm">May 2026 – present</span>
+                        <h4 class="text-2xl font-bold mt-2">UI/UX and Graphic Design Intern</h4>
+                        <p class="text-gray-400 mt-2">IT centre Comsats University Islamabad, Wah Campus</p>
+                    </div>
+                </div>
+            </div>
+            <div class="timeline-item relative reveal-section">
+                <div class="timeline-dot" style="top:24px;"></div>
+                <div class="grid md:grid-cols-2 gap-8 items-center">
+                    <div class="md:text-right md:pr-12">
+                        <span class="text-cyan-400 font-bold text-sm">Courses And Competitions</span>
+                        <h4 class="text-2xl font-bold mt-2">Certifications</h4>
+                        <p class="text-gray-400 mt-2">Professional Development</p>
+                    </div>
+                    <div class="md:pl-12 space-y-3">
+                        <div class="bg-white/5 backdrop-blur-lg p-4 rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
+                            <h5 class="font-bold mb-1">VisiSpark Hackthon and Design Competition</h5>
+                            <p class="text-sm text-gray-400">Secured 1st Position in Graphics Designing Competiton – National-level</p>
+                        </div>
+                        <div class="bg-white/5 backdrop-blur-lg p-4 rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
+                            <h5 class="font-bold mb-1">COMSATS App Development Training</h5>
+                            <p class="text-sm text-gray-400">Certificate of Completion – Flutter & mobile design</p>
+                        </div>
+
+                         <div class="bg-white/5 backdrop-blur-lg p-4 rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
+                            <h5 class="font-bold mb-1">Graphics Designing Certificate</h5>
+                            <p class="text-sm text-gray-400">Completed 3 months Graphic Designing Course from virtual University Of pakistan - 2023</p>
+                        </div>
+
+                         <div class="bg-white/5 backdrop-blur-lg p-4 rounded-xl border border-white/10 hover:border-cyan-500/50 transition-colors">
+                            <h5 class="font-bold mb-1">UI/UX Essintials Certificate</h5>
+                            <p class="text-sm text-gray-400">UI/UX essintial Course in figma and adobe XD from Udemy</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════ CONTACT ═══════════ -->
+<section id="contact" class="py-32 px-6 relative">
+    <div class="max-w-4xl mx-auto text-center">
+        <div class="reveal-section">
+            <h2 class="text-sm font-bold text-indigo-400 tracking-widest mb-4">GET IN TOUCH</h2>
+            <h3 class="text-4xl md:text-6xl font-bold mb-6">Let's Create<br>Something Amazing</h3>
+            <p class="text-gray-400 text-lg mb-12 max-w-2xl mx-auto">Whether you need a mobile app, web platform, or stunning visual design, I'm ready to bring your vision to life.</p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-6 mb-12 reveal-section">
+            <a id="contactEmail" href="mailto:imadiltaf43@gmail.com" class="group p-6 bg-white/5 backdrop-blur-lg rounded-2xl border border-white/10 hover:border-indigo-500/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-indigo-600/20 flex items-center justify-center group-hover:bg-indigo-600 transition-colors text-2xl">✉️</div>
+                <h4 class="font-bold mb-1">Email</h4>
+                <p class="text-sm text-gray-400" id="contactEmailText">imadiltaf43@gmail.com</p>
+            </a>
+            <a id="contactPhone" href="tel:+923259019519" class="group p-6 bg-white/5 backdrop-blur-lg rounded-2xl border border-white/10 hover:border-pink-500/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-pink-600/20 flex items-center justify-center group-hover:bg-pink-600 transition-colors text-2xl">📞</div>
+                <h4 class="font-bold mb-1">Phone</h4>
+                <p class="text-sm text-gray-400" id="contactPhoneText">+92 325 9019 519</p>
+            </a>
+            <a id="contactGithub" href="https://github.com/imadiltaf43-cyber" target="_blank" class="group p-6 bg-white/5 backdrop-blur-lg rounded-2xl border border-white/10 hover:border-cyan-500/50 transition-all hover:-translate-y-2">
+                <div class="w-14 h-14 mx-auto mb-4 rounded-full bg-cyan-600/20 flex items-center justify-center group-hover:bg-cyan-600 transition-colors text-2xl">🐙</div>
+                <h4 class="font-bold mb-1">GitHub</h4>
+                <p class="text-sm text-gray-400">@imadiltaf43-cyber</p>
+            </a>
+        </div>
+        <div class="reveal-section">
+            <form class="max-w-lg mx-auto space-y-4 text-left" onsubmit="handleContact(event)">
+                <div class="grid md:grid-cols-2 gap-4">
+                    <input type="text" placeholder="Name" class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-white placeholder-gray-500">
+                    <input type="email" placeholder="Email" class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-white placeholder-gray-500">
+                </div>
+                <input type="text" placeholder="Subject" class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-white placeholder-gray-500">
+                <textarea rows="4" placeholder="Your message..." class="w-full px-6 py-4 bg-white/5 border border-white/10 rounded-xl focus:outline-none focus:border-indigo-500 transition-colors text-white placeholder-gray-500 resize-none"></textarea>
+                <button type="submit" class="w-full py-4 bg-gradient-to-r from-indigo-600 to-pink-600 rounded-xl font-bold text-lg hover:opacity-90 transition-opacity">Send Message 🚀</button>
+            </form>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer class="py-8 px-6 border-t border-white/10">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <p class="text-gray-500 text-sm">© 2026 Syed Imad Iltaf. All rights reserved.</p>
+        <div class="flex items-center gap-6">
+            <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm">Privacy</a>
+            <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm">Terms</a>
+            <a href="#" class="text-gray-500 hover:text-white transition-colors text-sm">Resume</a>
+        </div>
+    </div>
+</footer>
+
+
+<script src="script.js" type="module"></script>
+</body>
+</html>
